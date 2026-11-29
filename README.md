@@ -1,6 +1,6 @@
 # Vaartix .NET SDK
 
-[![NuGet](https://img.shields.io/nuget/v/Vaartix)](https://www.nuget.org/packages/Vaartix) [![CI](https://github.com/vaartix-mail/vaartix-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-dotnet/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![NuGet](https://img.shields.io/nuget/v/Vaartix)](https://www.nuget.org/packages/Vaartix) [![CI](https://github.com/vaartix-mail/vaartix-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-dotnet/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/vaartix-mail/vaartix-dotnet/blob/main/LICENSE)
 
 The official .NET client for [Vaartix](https://vaartix.com), the transactional email API built in India.
 Data stored in India (AWS Mumbai), pricing in ₹.
