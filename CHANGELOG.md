@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - `Emails.ListAsync(ListEmailsOptions)`: filter the email list by `Tag` (`name` or `name:value`), `DomainId`,
   `Since` / `Until` (a date, an ISO 8601 time with a zone, a `DateOnly` or a `DateTimeOffset`), plus the

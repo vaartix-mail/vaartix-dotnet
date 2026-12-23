@@ -30,7 +30,7 @@ public sealed class VaartixException : Exception
 public sealed class VaartixClient
 {
     /// <summary>This SDK's version, sent in the User-Agent header.</summary>
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.0";
     /// <summary>The Vaartix API.</summary>
     public const string DefaultBaseUrl = "https://api.vaartix.com";
 

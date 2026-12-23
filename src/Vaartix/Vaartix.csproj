@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>Vaartix</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Vaartix</Authors>
     <Company>SNAP Technologies</Company>
     <Description>The official .NET client for Vaartix, the transactional email API built in India.</Description>
