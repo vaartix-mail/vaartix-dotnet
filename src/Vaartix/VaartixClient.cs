@@ -150,7 +150,7 @@ public sealed class EmailsResource
         => ListAsync(new ListEmailsOptions { Limit = limit, Before = before }, ct);
 
     /// <summary>
-    /// Recent emails, newest first, filtered by tag, domain, date range, traffic, status, search, days or API key.
+    /// Recent emails, newest first, filtered by tag, domain, date range, status, search, days or API key.
     /// To page, pass the last email's ID as <see cref="ListEmailsOptions.Before"/> with the same filters.
     /// Needs a full-access key.
     /// </summary>
@@ -171,15 +171,6 @@ public sealed class EmailsResource
         Add("domainId", options.DomainId);
         Add("since", options.Since?.Value);
         Add("until", options.Until?.Value);
-        if (options.Traffic is { } traffic)
-        {
-            Add("traffic", traffic switch
-            {
-                EmailTraffic.Marketing => "marketing",
-                EmailTraffic.Transactional => "transactional",
-                _ => throw new ArgumentOutOfRangeException(nameof(options), traffic, "Unknown traffic value."),
-            });
-        }
         var path = "/emails" + (q.Count > 0 ? "?" + string.Join("&", q) : "");
         return (await _c.RequestAsync<ListEmailsResponse>(HttpMethod.Get, path, null, null, ct).ConfigureAwait(false))!;
     }

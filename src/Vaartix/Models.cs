@@ -93,15 +93,6 @@ public sealed record Email : EmailSummary
 /// <summary>One page of emails.</summary>
 public sealed record ListEmailsResponse(List<EmailSummary> Data, bool HasMore);
 
-/// <summary>Which kind of email to list.</summary>
-public enum EmailTraffic
-{
-    /// <summary>Sent as "marketing".</summary>
-    Marketing,
-    /// <summary>Sent as "transactional".</summary>
-    Transactional,
-}
-
 /// <summary>
 /// A <see cref="ListEmailsOptions.Since"/> or <see cref="ListEmailsOptions.Until"/> value. Converts from a string
 /// (<c>YYYY-MM-DD</c>, meaning 00:00 UTC, or an ISO 8601 time with <c>Z</c> or <c>±HH:MM</c>), a
@@ -145,8 +136,6 @@ public sealed record ListEmailsOptions
     public EmailTimeFilter? Since { get; init; }
     /// <summary>Emails sent before this date or time (exclusive).</summary>
     public EmailTimeFilter? Until { get; init; }
-    /// <summary>Marketing or transactional email only.</summary>
-    public EmailTraffic? Traffic { get; init; }
 }
 
 /// <summary>A sending domain. Only the tracking fields are typed; Raw holds the full JSON.</summary>

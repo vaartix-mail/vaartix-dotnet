@@ -101,7 +101,6 @@ public class ClientTests
             DomainId = "dom_1",
             Since = "2026-12-01",
             Until = "2026-12-08T10:00:00+05:30",
-            Traffic = EmailTraffic.Transactional,
         });
         Assert.False(page.HasMore);
         Assert.Equal("pro max", page.Data.Single().Tags.Single().Value);
@@ -109,11 +108,8 @@ public class ClientTests
         Assert.Equal("/emails", h.Last.RequestUri!.AbsolutePath);
         Assert.Equal(
             "?limit=20&before=em_9&status=delivered&search=order%2012&days=7&apiKeyId=key_1&tag=plan%3Apro%20max" +
-            "&domainId=dom_1&since=2026-12-01&until=2026-12-08T10%3A00%3A00%2B05%3A30&traffic=transactional",
+            "&domainId=dom_1&since=2026-12-01&until=2026-12-08T10%3A00%3A00%2B05%3A30",
             h.Last.RequestUri.Query);
-
-        await c.Emails.ListAsync(new ListEmailsOptions { Traffic = EmailTraffic.Marketing });
-        Assert.Equal("?traffic=marketing", h.Last.RequestUri!.Query);
 
         await c.Emails.ListAsync(new ListEmailsOptions { Tag = "welcome" });
         Assert.Equal("?tag=welcome", h.Last.RequestUri!.Query);

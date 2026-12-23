@@ -68,7 +68,7 @@ var page = await vaartix.Emails.ListAsync(limit: 50);
 await vaartix.Emails.CancelAsync("em_...");                    // a scheduled email
 ```
 
-Filter the list by tag (`name` or `name:value`), sending domain, date range, traffic, status, search text,
+Filter the list by tag (`name` or `name:value`), sending domain, date range, status, search text,
 days or API key. Filters combine; to page, pass the last email's ID as `Before` with the same filters.
 `Since` and `Until` take `YYYY-MM-DD` (00:00 UTC), an ISO 8601 time with `Z` or `±HH:MM`, a `DateOnly`, or a
 `DateTimeOffset` (sent in UTC).
@@ -79,7 +79,6 @@ var filters = new ListEmailsOptions
     Tag = "type:receipt",
     Since = "2026-12-01",                  // inclusive
     Until = DateTimeOffset.UtcNow,         // exclusive
-    Traffic = EmailTraffic.Transactional,
 };
 var receipts = await vaartix.Emails.ListAsync(filters);
 var next = await vaartix.Emails.ListAsync(filters with { Before = receipts.Data[^1].Id });
