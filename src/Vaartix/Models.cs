@@ -93,6 +93,51 @@ public sealed record Email : EmailSummary
 /// <summary>One page of emails.</summary>
 public sealed record ListEmailsResponse(List<EmailSummary> Data, bool HasMore);
 
+/// <summary>
+/// A <see cref="ListEmailsOptions.Since"/> or <see cref="ListEmailsOptions.Until"/> value. Converts from a string
+/// (<c>YYYY-MM-DD</c>, meaning 00:00 UTC, or an ISO 8601 time with <c>Z</c> or <c>±HH:MM</c>), a
+/// <see cref="DateOnly"/> (sent as <c>YYYY-MM-DD</c>) or a <see cref="DateTimeOffset"/> (sent in UTC with <c>Z</c>).
+/// A time without a zone is refused by the API.
+/// </summary>
+public readonly record struct EmailTimeFilter(string Value)
+{
+    /// <summary>A date or ISO 8601 time, sent as is.</summary>
+    public static implicit operator EmailTimeFilter(string value) => new(value);
+    /// <summary>A date, sent as YYYY-MM-DD.</summary>
+    public static implicit operator EmailTimeFilter(DateOnly date)
+        => new(date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+    /// <summary>A moment, sent in UTC as YYYY-MM-DDTHH:MM:SS.sssZ.</summary>
+    public static implicit operator EmailTimeFilter(DateTimeOffset time)
+        => new(time.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture));
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+/// <summary>Filters and paging for listing emails. Every filter is optional, and they combine.</summary>
+public sealed record ListEmailsOptions
+{
+    /// <summary>Page size, 1–100.</summary>
+    public int? Limit { get; init; }
+    /// <summary>An email ID: return emails older than it. Pass the last ID of a page, with the same filters.</summary>
+    public string? Before { get; init; }
+    /// <summary>Only emails with this status, e.g. delivered.</summary>
+    public string? Status { get; init; }
+    /// <summary>Search text.</summary>
+    public string? Search { get; init; }
+    /// <summary>Only emails from the last this many days.</summary>
+    public int? Days { get; init; }
+    /// <summary>Only emails sent with this API key ID.</summary>
+    public string? ApiKeyId { get; init; }
+    /// <summary>A tag: <c>name</c> matches any value, <c>name:value</c> matches exactly (only the first colon splits).</summary>
+    public string? Tag { get; init; }
+    /// <summary>A sending domain ID.</summary>
+    public string? DomainId { get; init; }
+    /// <summary>Emails sent at or after this date or time.</summary>
+    public EmailTimeFilter? Since { get; init; }
+    /// <summary>Emails sent before this date or time (exclusive).</summary>
+    public EmailTimeFilter? Until { get; init; }
+}
+
 /// <summary>A sending domain. Only the tracking fields are typed; Raw holds the full JSON.</summary>
 public sealed record Domain(string Id, bool OpenTracking, bool ClickTracking, JsonElement Raw);
 

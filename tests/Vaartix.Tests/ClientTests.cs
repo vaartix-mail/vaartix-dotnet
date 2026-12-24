@@ -86,6 +86,48 @@ public class ClientTests
     }
 
     [Fact]
+    public async Task ListsWithFilters()
+    {
+        var (c, h) = Client(200, "{\"data\":[{\"id\":\"em_2\",\"tags\":[{\"name\":\"plan\",\"value\":\"pro max\"}]}],\"hasMore\":false}");
+        var page = await c.Emails.ListAsync(new ListEmailsOptions
+        {
+            Limit = 20,
+            Before = "em_9",
+            Status = "delivered",
+            Search = "order 12",
+            Days = 7,
+            ApiKeyId = "key_1",
+            Tag = "plan:pro max",
+            DomainId = "dom_1",
+            Since = "2026-12-01",
+            Until = "2026-12-08T10:00:00+05:30",
+        });
+        Assert.False(page.HasMore);
+        Assert.Equal("pro max", page.Data.Single().Tags.Single().Value);
+        Assert.Equal(HttpMethod.Get, h.Last!.Method);
+        Assert.Equal("/emails", h.Last.RequestUri!.AbsolutePath);
+        Assert.Equal(
+            "?limit=20&before=em_9&status=delivered&search=order%2012&days=7&apiKeyId=key_1&tag=plan%3Apro%20max" +
+            "&domainId=dom_1&since=2026-12-01&until=2026-12-08T10%3A00%3A00%2B05%3A30",
+            h.Last.RequestUri.Query);
+
+        await c.Emails.ListAsync(new ListEmailsOptions { Tag = "welcome" });
+        Assert.Equal("?tag=welcome", h.Last.RequestUri!.Query);
+
+        await c.Emails.ListAsync(new ListEmailsOptions
+        {
+            Since = new DateOnly(2026, 12, 1),
+            Until = new DateTimeOffset(2026, 12, 8, 10, 30, 0, TimeSpan.FromHours(5.5)),
+        });
+        Assert.Equal("?since=2026-12-01&until=2026-12-08T05%3A00%3A00.000Z", h.Last.RequestUri!.Query);
+
+        await c.Emails.ListAsync(new ListEmailsOptions());
+        Assert.Equal("", h.Last.RequestUri!.Query);
+        await c.Emails.ListAsync();
+        Assert.Equal("", h.Last.RequestUri!.Query);
+    }
+
+    [Fact]
     public async Task BatchAndDomains()
     {
         var (c, h) = Client(200, "{\"data\":[{\"id\":\"em_a\"},{\"id\":\"em_b\"}]}");

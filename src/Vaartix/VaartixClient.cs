@@ -30,7 +30,7 @@ public sealed class VaartixException : Exception
 public sealed class VaartixClient
 {
     /// <summary>This SDK's version, sent in the User-Agent header.</summary>
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.0";
     /// <summary>The Vaartix API.</summary>
     public const string DefaultBaseUrl = "https://api.vaartix.com";
 
@@ -146,11 +146,31 @@ public sealed class EmailsResource
         => (await _c.RequestAsync<Email>(HttpMethod.Get, "/emails/" + VaartixClient.Esc(id), null, null, ct).ConfigureAwait(false))!;
 
     /// <summary>Recent emails, newest first. Needs a full-access key.</summary>
-    public async Task<ListEmailsResponse> ListAsync(int? limit = null, string? before = null, CancellationToken ct = default)
+    public Task<ListEmailsResponse> ListAsync(int? limit = null, string? before = null, CancellationToken ct = default)
+        => ListAsync(new ListEmailsOptions { Limit = limit, Before = before }, ct);
+
+    /// <summary>
+    /// Recent emails, newest first, filtered by tag, domain, date range, status, search, days or API key.
+    /// To page, pass the last email's ID as <see cref="ListEmailsOptions.Before"/> with the same filters.
+    /// Needs a full-access key.
+    /// </summary>
+    public async Task<ListEmailsResponse> ListAsync(ListEmailsOptions options, CancellationToken ct = default)
     {
         var q = new List<string>();
-        if (limit is not null) q.Add($"limit={limit}");
-        if (!string.IsNullOrEmpty(before)) q.Add("before=" + VaartixClient.Esc(before));
+        void Add(string name, string? value)
+        {
+            if (!string.IsNullOrEmpty(value)) q.Add(name + "=" + VaartixClient.Esc(value));
+        }
+        if (options.Limit is not null) q.Add($"limit={options.Limit}");
+        Add("before", options.Before);
+        Add("status", options.Status);
+        Add("search", options.Search);
+        if (options.Days is not null) q.Add($"days={options.Days}");
+        Add("apiKeyId", options.ApiKeyId);
+        Add("tag", options.Tag);
+        Add("domainId", options.DomainId);
+        Add("since", options.Since?.Value);
+        Add("until", options.Until?.Value);
         var path = "/emails" + (q.Count > 0 ? "?" + string.Join("&", q) : "");
         return (await _c.RequestAsync<ListEmailsResponse>(HttpMethod.Get, path, null, null, ct).ConfigureAwait(false))!;
     }
